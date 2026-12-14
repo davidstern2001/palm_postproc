@@ -43,6 +43,7 @@ palm_postproc/
 │       ├── splittime.py
 │       └── coord.py
 ├── config/                 # one YAML per job — user-managed
+│   ├── minimal.yaml        # start here: the blocks most runs need
 │   └── join_only.yaml      # example: join only, the feed for palm2gis
 ├── tools/
 │   └── diag_join_times.py  # inspects part time axes when a join fails
@@ -73,7 +74,7 @@ python test.py
 cp /path/to/palm/job/OUTPUT/*.nc holesovice_stern_now/OUTPUT/
 
 # 3. Create a config file from the template
-cp template.yaml config/holesovice_now.yaml
+cp config/minimal.yaml config/holesovice_now.yaml
 # edit config/holesovice_now.yaml as needed
 
 # 4. Run
@@ -90,35 +91,41 @@ python run_postproc.py -c config/holesovice_now.yaml -v
 
 ## Config reference
 
-See `template.yaml` for the full annotated configuration reference.
-
-Key options:
+Start from `config/minimal.yaml`: every block a run normally needs, with
+the settings most used. `template.yaml` lists every setting with its
+default.
 
 ```yaml
 project:
     name: holesovice_stern_now
-    root: ~/palm/model.git/build/JOBS/{name}
+    root: /home/stern/palm/model.git/build/JOBS/{name}
 
 input:
-    palm_output: OUTPUT
-    domain: N02              # null for the root domain
+    palm_output: 'OUTPUT'        # raw PALM output, restart parts included
+    domain: N02                  # nested domain; null = root domain
+    crs: 'EPSG:32633'
 
-variables:
-    av_xy: all               # or a list of variable names
-    av_3d: all
+variables:                       # all | none | a list of names
+    av_xy: all                   # e.g. [tsurf*_xy, ta_2m*_xy, bio_utci*_xy]
+    av_3d: all                   # e.g. [u, v, w, theta, ta]
+    group: [u, v, w]             # written together as one .uvw file
+    group_suffix: uvw            # (a QGIS mesh layer shows only u of it)
 
 region:
-    z_max: 300.0             # metres above the domain base
+    z_max: null                  # metres above the domain base, e.g. 300;
+                                 # null = every level
 
-time:
-    step: "1h"               # from: / to: take the window
+time:                            # null = first / last / every record
+    from: null                   # e.g. '2023-08-24 13:00', '13:00', '6h'
+    to: null
+    step: null                   # e.g. '1h'
 
 joined:
-    dir: OUTPUT_join         # the input for palm2gis
+    dir: 'OUTPUT_join'           # restart parts stitched; palm2gis input
 
 analysis:
-    dir: OUTPUT_post
-    coordinates: utm         # utm | wgs84 | both
+    dir: 'OUTPUT_post'           # split, cut, georeferenced; null = off
+    coordinates: utm             # utm | wgs84 | both - use utm for QGIS
 ```
 
 A block decides what is produced: no `region.z_max` means no vertical cut,

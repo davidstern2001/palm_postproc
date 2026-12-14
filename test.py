@@ -850,6 +850,14 @@ analysis:
             + "advanced:\n    units:\n        potential_temperature: C\n",
             "must be K",
             "layout: a Celsius potential temperature is rejected")
+    # The example configs shipped in config/ must keep loading.
+    examples = sorted((Path(__file__).resolve().parent / "config").glob("*.yaml"))
+    for ex in examples:
+        try:
+            load_config(ex)
+            check(True, f"config/{ex.name} loads", failures)
+        except Exception as exc:
+            check(False, f"config/{ex.name} loads ({exc})", failures)
     check(to_new_names("set steps.coord.utm_zone") == "set input.crs",
           "layout: messages use the new setting names", failures)
 

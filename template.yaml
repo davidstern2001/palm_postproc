@@ -11,7 +11,7 @@
 #       dir: null            -> skipped (as is a missing block)
 #   * The config says WHAT you want out; the tool decides which internal
 #     steps that needs (join -> splitvar -> splitz -> splittime -> coord).
-#     Use --steps on the command line to run a subset.
+#     Use --only on the command line to run a subset.
 #   * In paths, {name} is replaced by project.name.
 #   * Paths are relative to project.root.
 #   * An unknown or misspelt setting stops the run with a suggestion.
@@ -24,7 +24,8 @@
 #   palm2gis reads `joined` output, never `analysis` output: it expects
 #   the raw variable layout, kelvin, local coordinates and the full grid.
 #
-# Copy to config/<project>.yaml and run:
+# For a short start, copy config/minimal.yaml instead. Either way, copy
+# to config/<project>.yaml and run:
 #   python run_postproc.py -c config/<project>.yaml
 
 

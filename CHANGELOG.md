@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.6.8
+
+**A minimal config to start from**
+
+- `config/minimal.yaml`: every top-level block a run normally needs -
+  project, input, variables, region, time, joined, analysis - with the
+  most used settings (nested domain, CRS, the u/v/w group, `utm`
+  coordinates) and `null` where the default applies. The README's config
+  example is this file, and the Quickstart copies it.
+- The self-test loads every config in `config/`, so the examples cannot
+  drift from what the loader accepts.
+- template.yaml named a `--steps` option that does not exist; it is
+  `--only`.
+
 ## 0.6.7
 
 **Chunked reads: no more cut chunks along x / y**
